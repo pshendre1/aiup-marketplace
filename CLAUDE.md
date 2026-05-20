@@ -24,14 +24,17 @@ marketplace/
 │       ├── entity-model/
 │       ├── reverse-engineer/
 │       ├── use-case-diagram/
-│       └── use-case-spec/
+│       ├── use-case-spec/
+│       ├── implement/
+│       ├── test/
+│       └── e2e/
 ├── aiup-vaadin-jooq/             # Vaadin + jOOQ technology stack plugin
 │   ├── .claude-plugin/
 │   │   └── plugin.json
 │   ├── .mcp.json                 # Vaadin, KaribuTesting, jOOQ, JavaDocs, Playwright
 │   └── skills/                   # All workflow steps as skills (slash commands)
 │       ├── flyway-migration/
-│       ├── implement/
+│       ├── implement/            # Skill name: implement-vaadin-jooq
 │       ├── karibu-test/
 │       └── playwright-test/
 └── README.md

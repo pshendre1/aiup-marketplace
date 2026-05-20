@@ -1,6 +1,6 @@
 # AI Unified Process Marketplace
 
-A collection of Claude Code plugins that automate the [**AI Unified Process (AIUP)**](https://unifiedprocess.ai) — a
+A collection of agent skills and Claude Code plugins that automate the [**AI Unified Process (AIUP)**](https://unifiedprocess.ai) — a
 structured workflow for taking a software project from raw vision to fully implemented, tested code, with requirements
 at the center at every step.
 
@@ -24,9 +24,9 @@ Construction, Transition** — but adapted for AI-driven workflows.
 Inception          Elaboration                          Construction
 ─────────────────  ──────────────────────────────────   ────────────────────────────────────────────────
 /requirements  →  /entity-model  →  /use-case-diagram  →  /use-case-spec  →  /flyway-migration
-                                                                          ↘  /implement
-                                                                          ↘  /browserless-test
-                                                                          ↘  /playwright-test
+                                                                          ↘  /implement → stack-specific implementation
+                                                                          ↘  /test      → stack-specific server-side tests
+                                                                          ↘  /e2e       → stack-specific browser tests
 ```
 
 Each skill picks up where the previous one left off using the files produced along the way (`docs/vision.md`,
@@ -39,20 +39,20 @@ forward workflow would have produced, giving you a documented baseline to work f
 
 |                      | Inception       | Elaboration                            | Construction                                                                | Transition |
 |----------------------|-----------------|----------------------------------------|-----------------------------------------------------------------------------|------------|
-| **aiup-core**        | `/requirements` | `/entity-model`<br>`/use-case-diagram` | `/use-case-spec`                                                            |            |
-| **aiup-vaadin-jooq** |                 |                                        | `/flyway-migration`<br>`/implement`<br>`/browserless-test`<br>`/playwright-test` |            |
+| **aiup-core**        | `/requirements` | `/entity-model`<br>`/use-case-diagram` | `/use-case-spec`<br>`/implement`<br>`/test`<br>`/e2e`                       |            |
+| **aiup-vaadin-jooq** |                 |                                        | `/flyway-migration`<br>`/implement-vaadin-jooq`<br>`/browserless-test`<br>`/playwright-test` |            |
 
 ---
 
 ## Prerequisites
 
-- [Claude Code](https://claude.ai/code) installed and running in your project
+- An agentic coding tool with `SKILL.md` support, such as Claude Code or OpenAI Codex
 - A `docs/vision.md` file at the root of your project describing the product vision, target users, and high-level
   goals (the `/requirements` skill reads this file to derive your requirements catalog — the richer it is, the better
   the results)
 - For the Vaadin/jOOQ plugin: a Maven or Gradle project with Vaadin and jOOQ already on the classpath
 
-## Installation
+## Claude Code Installation
 
 ```
 /plugin marketplace add ai-unified-process/marketplace
@@ -62,7 +62,7 @@ forward workflow would have produced, giving you a documented baseline to work f
 
 Install only `aiup-core` if you are using a different tech stack — the methodology skills are stack-agnostic.
 
-### Verify installation
+### Verify Claude installation
 
 Start Claude Code in your project and run:
 
@@ -76,36 +76,42 @@ If Claude begins reading `docs/vision.md` and proposing a requirements catalog, 
 
 ## Using AIUP with other AI coding tools
 
-The AI Unified Process is a methodology, not a Claude-only product. Agent Skills (`SKILL.md`) is now an open standard,
-and the same skill folders in this marketplace work natively — with auto-triggering by description — in **OpenAI Codex
-CLI**, **Cursor**, **GitHub Copilot**, and **Gemini CLI**. Pair them with the
+The AI Unified Process is a methodology, not a Claude-only product. Agent Skills (`SKILL.md`) are a portable convention,
+and the same skill folders in this marketplace can be exposed to **OpenAI Codex CLI**, **Cursor**, **GitHub Copilot**,
+and **Gemini CLI**. Pair them with the
 [MCP](https://modelcontextprotocol.io) server configs and the whole workflow runs unchanged.
 
 | Component                                                  | Portable? | Notes                                                                                  |
 |------------------------------------------------------------|-----------|----------------------------------------------------------------------------------------|
 | MCP servers (`aiup-*/.mcp.json`)                           | Yes       | Standard MCP — reformat the config per host                                            |
 | `SKILL.md` skill folders (`aiup-*/skills/*/`)              | Yes       | Native support in Codex CLI, Cursor, Copilot, and Gemini CLI                           |
+| Codex plugin manifests (`aiup-*/.codex-plugin/plugin.json`) | Yes       | Local Codex plugin metadata for installable AIUP plugins                               |
 | Auto-triggering by `description`                           | Yes       | All four tools above match user intent against the YAML frontmatter `description`      |
 | Workflow methodology (vision → requirements → … → tests)   | Yes       | The whole point — tool-agnostic                                                        |
 | `/plugin marketplace add …` install                        | No        | Claude Code-specific — clone this repo instead                                         |
 
 ### Generic adoption recipe
 
-1. `git clone https://github.com/ai-unified-process/marketplace.git` next to your project (or add as a submodule).
+1. `git clone https://github.com/ai-unified-process/marketplace.git` next to your project (or add it as a submodule).
 2. Make the skill folders visible to your tool — either copy `aiup-core/skills/*/` and `aiup-vaadin-jooq/skills/*/`
    into your tool's skills directory, or symlink them
-   (e.g. `ln -s /path/to/marketplace/aiup-core/skills/requirements ~/.codex/skills/requirements`).
+   (e.g. `ln -s /path/to/marketplace/aiup-core/skills/requirements .agents/skills/requirements` for Codex).
 3. Configure the MCP servers from `aiup-core/.mcp.json` and `aiup-vaadin-jooq/.mcp.json` in your tool's MCP config file.
-4. Trigger skills the same way you would in Claude Code — say "write requirements" or invoke `/requirements`. The tool
+4. Trigger skills by intent or by name — say "write requirements" or invoke the `requirements` skill. The tool
    matches your prompt against each skill's `description` and loads the matching `SKILL.md`. File outputs
    (`docs/requirements.md`, `docs/entity_model.md`, `docs/use_cases.puml`, `docs/use_cases/UC-*.md`) are identical
    regardless of tool, so the chain composes even if you mix tools across steps.
 
 ### OpenAI Codex CLI
 
-- **Skills**: drop folders into `~/.codex/skills/` (user-global, default `$CODEX_HOME/skills`) or repo-local
-  `.agents/skills/`. Codex matches user prompts against each skill's `description` automatically; toggle per skill
-  with `allow_implicit_invocation`.
+- **Skills**: expose folders in repo-local `.agents/skills/` or user-global `$HOME/.agents/skills/`. Codex matches user
+  prompts against each skill's `description` automatically; use `agents/openai.yaml` inside a skill for
+  Codex-specific settings such as `allow_implicit_invocation`.
+- **Local setup helper**: from this repository, run `bash scripts/setup-codex-skills.sh` to create `.agents/skills/`
+  symlinks for the current checkout.
+- **Plugins**: Codex plugin manifests live at `aiup-core/.codex-plugin/plugin.json` and
+  `aiup-vaadin-jooq/.codex-plugin/plugin.json`. The repo-local Codex marketplace is
+  `.agents/plugins/marketplace.json`.
 - **MCP**: `~/.codex/config.toml` under `[mcp_servers.<name>]` blocks. Translate `aiup-vaadin-jooq/.mcp.json` like
   this:
 
@@ -228,7 +234,7 @@ spec is a single document — Claude will not bundle multiple use cases together
 /flyway-migration
 ```
 
-Claude reads `docs/entity_model.md` and writes versioned Flyway migrations (`V001__create_*.sql`, `V002__…`) into
+The agent reads `docs/entity_model.md` and writes versioned Flyway migrations (`V001__create_*.sql`, `V002__…`) into
 `src/main/resources/db/migration`. Primary keys use sequences (no auto-increment), foreign keys and check constraints
 are derived from the entity model. Run `mvn flyway:migrate` to apply.
 
@@ -240,39 +246,43 @@ are derived from the entity model. Run `mvn flyway:migrate` to apply.
 /implement UC-001
 ```
 
-Claude reads the use case spec, the entity model, and existing code to learn your conventions, then implements the data
-access layer with jOOQ and the UI with Vaadin. It compiles after each layer and stops on errors. It does **not** write
-tests — those have dedicated skills.
+The `/implement` skill reads the use case spec, the entity model, and existing code to learn your conventions. It
+detects the project stack, then delegates to the matching stack-specific implementation skill. For Vaadin/jOOQ projects
+this routes to `/implement-vaadin-jooq`, which implements the data access layer with jOOQ and the UI with Vaadin. It
+compiles after each layer and stops on errors. It does **not** write tests — those have dedicated skills.
 
 ---
 
-### Step 7 — Write Browserless unit tests
+### Step 7 — Write server-side tests
 
 ```
-/browserless-test UC-001
+/test UC-001
 ```
 
-Claude generates server-side Vaadin tests using the official **Vaadin Browserless** framework
-(`com.vaadin:browserless-test-junit6`) — no browser required. Tests cover navigation, component interactions, form
-validation, grid operations, and notifications. Test data is seeded via Flyway migrations under
-`src/test/resources/db/migration`; transaction boundaries are preserved (no `@Transactional` on tests).
+The `/test` skill detects the project stack and delegates to the matching server-side test skill. For Vaadin projects it
+uses the official **Vaadin Browserless** framework (`com.vaadin:browserless-test-junit6`) by default — no browser
+required. Tests cover navigation, component interactions, form validation, grid operations, and notifications. Test data
+is seeded via Flyway migrations under `src/test/resources/db/migration`; transaction boundaries are preserved (no
+`@Transactional` on tests).
 
 > Browserless Testing is free and open source under Apache 2.0 since Vaadin 25.1. It is the official successor to UI
 > Unit Testing (formerly part of the commercial TestBench) and replaces the community Karibu Testing library as the
 > recommended server-side testing approach. The legacy `/karibu-test` skill is still installed for existing projects
-> but is **no longer recommended** for new code — use `/browserless-test`.
+> but is **no longer recommended** for new code. Use `/test` as the default entry point, or `/browserless-test` when you
+> want to call the Vaadin-specific skill directly.
 
 ---
 
-### Step 8 — Write Playwright integration tests
+### Step 8 — Write browser-based integration tests
 
 ```
-/playwright-test UC-001
+/e2e UC-001
 ```
 
-Claude generates browser-based end-to-end tests against the running application (default: `http://localhost:8080`) using
-the Drama Finder library for type-safe, accessibility-first element wrappers. Tests are written black-box — they do not
-look at the implementation — and never use raw Playwright locators or `Thread.sleep()`.
+The `/e2e` skill detects the project stack and delegates to the matching browser test skill. For Vaadin projects it
+routes to `/playwright-test`, which writes end-to-end tests against the running application (default:
+`http://localhost:8080`) using the Drama Finder library for type-safe, accessibility-first element wrappers. Tests are
+written black-box — they do not look at the implementation — and never use raw Playwright locators or `Thread.sleep()`.
 
 ---
 
@@ -437,9 +447,9 @@ codebase so legacy projects can join the AIUP workflow without rewriting documen
 
 ---
 
-### `/implement` — Use Case Implementation
+### `/implement` — Use Case Implementation Dispatcher
 
-**Purpose:** Implements a use case end-to-end using Vaadin for the UI layer and jOOQ for the data access layer.
+**Purpose:** Detects the project stack and delegates use case implementation to the matching stack-specific skill.
 
 **Usage:**
 
@@ -450,11 +460,82 @@ codebase so legacy projects can join the AIUP workflow without rewriting documen
 **What it does:**
 
 1. Reads the use case specification from `docs/use_cases/` and the entity model from `docs/entity_model.md`
+2. Inspects build files and source files to detect the stack
+3. Routes Vaadin/jOOQ projects to `/implement-vaadin-jooq`
+4. Stops and reports the missing stack plugin if no route matches
+5. Does **not** create test classes — use `/test` and `/e2e` for that
+
+**Input:** Use case ID as argument
+**Output:** Stack-specific implementation files
+**Plugin:** `aiup-core`
+
+---
+
+### `/test` — Server-Side Test Dispatcher
+
+**Purpose:** Detects the project stack and delegates server-side use case tests to the matching stack-specific skill.
+
+**Usage:**
+
+```
+/test UC-001
+```
+
+**What it does:**
+
+1. Reads the use case specification from `docs/use_cases/`
+2. Inspects build files and existing tests to detect the testing style
+3. Routes new Vaadin tests to `/browserless-test` by default
+4. Routes to `/karibu-test` only when the user explicitly asks for Karibu or the existing suite is Karibu-based
+5. Stops and reports the missing stack plugin if no route matches
+
+**Input:** Use case ID as argument
+**Output:** Stack-specific server-side test class
+**Plugin:** `aiup-core`
+
+---
+
+### `/e2e` — Browser Test Dispatcher
+
+**Purpose:** Detects the project stack and delegates browser-based end-to-end tests to the matching stack-specific skill.
+
+**Usage:**
+
+```
+/e2e UC-001
+```
+
+**What it does:**
+
+1. Reads the use case specification from `docs/use_cases/`
+2. Inspects build files, routes, and existing browser tests
+3. Routes Vaadin projects to `/playwright-test`
+4. Stops and reports the missing stack plugin if no route matches
+
+**Input:** Use case ID as argument
+**Output:** Stack-specific browser test class
+**Plugin:** `aiup-core`
+
+---
+
+### `/implement-vaadin-jooq` — Vaadin/jOOQ Use Case Implementation
+
+**Purpose:** Implements a use case end-to-end using Vaadin for the UI layer and jOOQ for the data access layer.
+
+**Usage:**
+
+```
+/implement-vaadin-jooq UC-001
+```
+
+**What it does:**
+
+1. Reads the use case specification from `docs/use_cases/` and the entity model from `docs/entity_model.md`
 2. Reads existing code first to match conventions before creating new files
 3. Implements the data access layer using jOOQ — verifies it compiles before continuing
 4. Implements the Vaadin view, wires it to the data access layer, and verifies the full implementation compiles
 5. Consults the Vaadin, jOOQ, and JavaDocs MCP servers for current API documentation
-6. Does **not** create test classes — use `/browserless-test` and `/playwright-test` for that
+6. Does **not** create test classes — use `/test` and `/e2e` for that
 
 **Input:** Use case ID as argument
 **Output:** Vaadin view + jOOQ data access classes
@@ -574,7 +655,7 @@ your-project/
 │   │           ├── V001__create_room_type_table.sql
 │   │           └── ...
 │   └── test/
-│       ├── java/                         ← produced by /browserless-test, /playwright-test
+│       ├── java/                         ← produced by /test, /e2e
 │       └── resources/
 │           └── db/migration/             ← test data seeds
 └── CLAUDE.md
@@ -582,9 +663,9 @@ your-project/
 
 ---
 
-## Recommended CLAUDE.md
+## Recommended Agent Context
 
-Create a `CLAUDE.md` at your project root. Claude loads this automatically at the start of every session:
+Create a `CLAUDE.md` for Claude Code or an `AGENTS.md` for Codex at your project root. The contents can be the same:
 
 ```markdown
 # Project Context
@@ -599,9 +680,9 @@ and `docs/entity_model.md` for product context before making decisions.
 3. `/use-case-diagram`    → produces `docs/use_cases.puml`
 4. `/use-case-spec UC-XX` → produces `docs/use_cases/UC-XX-*.md`
 5. `/flyway-migration`    → produces `src/main/resources/db/migration/V*.sql`
-6. `/implement UC-XX`     → implements the use case (Vaadin + jOOQ)
-7. `/browserless-test UC-XX` → server-side unit tests (recommended, free since Vaadin 25.1)
-8. `/playwright-test UC-XX` → browser-based integration tests
+6. `/implement UC-XX`     → dispatches to stack-specific implementation
+7. `/test UC-XX`          → dispatches to server-side tests (Browserless for new Vaadin tests)
+8. `/e2e UC-XX`           → dispatches to browser-based integration tests
 
 Never skip the spec for a use case before implementing it.
 Always read the entity model before writing data access code.
@@ -673,23 +754,25 @@ Visit [unifiedprocess.ai](https://unifiedprocess.ai) for the full methodology.
 
 A **marketplace** is a curated repository that hosts and distributes multiple Claude Code plugins. It acts as a central
 hub where plugins can be discovered, installed, and managed. When you add a marketplace to Claude Code, you gain access
-to all the plugins it contains.
+to all the plugins it contains. Other tools can consume the same skills by copying or symlinking the skill folders into
+their own skill search paths.
 
 ### Plugin
 
-A **plugin** is a self-contained extension that adds new capabilities to Claude Code. Each plugin can include skills,
-agents, hooks, and MCP servers. Plugins are technology-specific and encapsulate everything needed to work with a
+A **plugin** is a self-contained extension that adds new capabilities to an agent. In this repository, the Claude plugin
+metadata lives under `.claude-plugin/`, and Codex plugin metadata lives under `.codex-plugin/`. The portable behavior
+lives in the `skills/` directories. Plugins are technology-specific and encapsulate everything needed to work with a
 particular tech stack or methodology.
 
 ### Skill
 
-A **skill** is a specialized behavior defined in a `SKILL.md` file. Skills can be invoked explicitly as slash commands (
-e.g., `/requirements`) or triggered automatically by Claude when it recognizes a matching task. Skills are namespaced by
-their plugin (e.g., `aiup-core:requirements`).
+A **skill** is a specialized behavior defined in a `SKILL.md` file. Skills can be invoked explicitly by name or triggered
+automatically when the agent recognizes a matching task from the skill description. Claude exposes installed skills as
+slash commands; Codex discovers them from `.agents/skills/` or `$HOME/.agents/skills/`.
 
 ### MCP Server
 
-An **MCP (Model Context Protocol) server** is an external service that provides Claude with access to specialized tools
+An **MCP (Model Context Protocol) server** is an external service that provides agents with access to specialized tools
 and documentation. The plugins in this marketplace ship with the following servers:
 
 | Server            | Plugin             | Description                                  |

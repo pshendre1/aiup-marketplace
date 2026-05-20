@@ -12,7 +12,7 @@ description: >
 
 ## Instructions
 
-Create or update use case specification documents for $ARGUMENTS in `docs/use_cases/`. Each use case describes a complete interaction between an actor and the system to achieve a goal.
+Create or update use case specification documents for the use case ID(s) supplied by the user in `docs/use_cases/`. Each use case describes a complete interaction between an actor and the system to achieve a goal.
 
 ## DO NOT
 

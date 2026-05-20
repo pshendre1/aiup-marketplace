@@ -1,0 +1,40 @@
+{
+  "name": "aiup-vaadin-jooq",
+  "version": "2.6.1",
+  "description": "AI Unified Process construction plugin for Vaadin and jOOQ applications.",
+  "author": {
+    "name": "Simon Martinelli",
+    "email": "simon@martinelli.ch",
+    "url": "https://unifiedprocess.ai"
+  },
+  "homepage": "https://unifiedprocess.ai",
+  "repository": "https://github.com/ai-unified-process/marketplace",
+  "license": "Apache-2.0",
+  "keywords": [
+    "aiup",
+    "vaadin",
+    "jooq",
+    "flyway",
+    "playwright"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "AIUP Vaadin/jOOQ",
+    "shortDescription": "Implementation and tests for Vaadin/jOOQ use cases.",
+    "longDescription": "AI Unified Process Vaadin/jOOQ skills generate Flyway migrations, implement use cases with Vaadin and jOOQ, and create Browserless, Karibu, or Playwright tests traceable to use case specs.",
+    "developerName": "AI Unified Process",
+    "category": "Developer Tools",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://unifiedprocess.ai",
+    "defaultPrompt": [
+      "Create Flyway migrations.",
+      "Implement UC-001 for Vaadin/jOOQ.",
+      "Write Browserless tests for UC-001."
+    ],
+    "brandColor": "#16A34A"
+  }
+}

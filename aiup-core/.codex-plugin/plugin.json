@@ -1,0 +1,40 @@
+{
+  "name": "aiup-core",
+  "version": "2.3.0",
+  "description": "AI Unified Process stack-agnostic core methodology for requirements, entity models, use cases, and workflow dispatchers.",
+  "author": {
+    "name": "Simon Martinelli",
+    "email": "simon@martinelli.ch",
+    "url": "https://unifiedprocess.ai"
+  },
+  "homepage": "https://unifiedprocess.ai",
+  "repository": "https://github.com/ai-unified-process/marketplace",
+  "license": "Apache-2.0",
+  "keywords": [
+    "aiup",
+    "spec-driven-development",
+    "requirements",
+    "use-cases",
+    "codex-skills"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "AIUP Core",
+    "shortDescription": "Spec-driven development workflow for Codex.",
+    "longDescription": "AI Unified Process core skills turn a project vision into requirements, entity models, use case diagrams, detailed use case specs, and stack-aware construction dispatchers.",
+    "developerName": "AI Unified Process",
+    "category": "Productivity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://unifiedprocess.ai",
+    "defaultPrompt": [
+      "Write requirements from docs/vision.md.",
+      "Create the entity model.",
+      "Specify use case UC-001."
+    ],
+    "brandColor": "#2563EB"
+  }
+}

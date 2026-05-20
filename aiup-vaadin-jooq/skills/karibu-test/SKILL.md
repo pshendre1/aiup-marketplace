@@ -17,7 +17,7 @@ description: >
 
 ## Instructions
 
-Create Karibu unit tests for Vaadin views based on the use case $ARGUMENTS. Karibu Testing allows server-side testing of Vaadin components without a browser.
+Create Karibu unit tests for Vaadin views based on the use case ID supplied by the user. Karibu Testing allows server-side testing of Vaadin components without a browser.
 
 Use the KaribuTesting MCP server for documentation and code generation.
 

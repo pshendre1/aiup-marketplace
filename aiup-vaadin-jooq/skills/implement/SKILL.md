@@ -1,19 +1,20 @@
 ---
-name: implement
+name: implement-vaadin-jooq
 description: >
-  Implements use cases by creating Vaadin views, forms, and grids for the UI
-  layer and jOOQ queries for the data access layer. Use when the user asks to
-  "implement a use case", "build the UI", "create a Vaadin view", "write the
-  data access layer", or mentions Vaadin implementation, jOOQ queries,
-  Java web app, or database-backed UI.
+  Implements AI Unified Process use cases specifically for Vaadin/jOOQ
+  applications by creating Vaadin views, forms, and grids for the UI layer and
+  jOOQ queries for the data access layer. Use when the generic implement
+  dispatcher routes here, or when the user explicitly asks for Vaadin
+  implementation, jOOQ queries, Java web app UI, or database-backed Vaadin UI.
 ---
 
 # Implement Use Case
 
 ## Instructions
 
-Implement the use case $ARGUMENTS using Vaadin for the UI layer and jOOQ for data access.
-Don't create tests – there are the `karibu-test` and `playwright-test` skills for that.
+Implement the use case ID(s) supplied by the user using Vaadin for the UI layer and jOOQ for data access.
+Don't create tests; use the `test` and `e2e` dispatchers, or the `browserless-test`, `karibu-test`, and
+`playwright-test` stack-specific skills for that.
 
 Check the Vaadin and jOOQ MCP servers for guidance.
 

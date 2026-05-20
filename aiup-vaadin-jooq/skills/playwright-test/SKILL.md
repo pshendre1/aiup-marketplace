@@ -12,7 +12,7 @@ description: >
 
 # Playwright Tests with Drama Finder
 
-Create Playwright integration tests for the Vaadin view specified in $ARGUMENTS. Tests run in a real browser against a running application. Use the Drama Finder library for type-safe, accessibility-first element lookups — never raw Playwright locators.
+Create Playwright integration tests for the Vaadin view specified by the use case ID supplied by the user. Tests run in a real browser against a running application. Use the Drama Finder library for type-safe, accessibility-first element lookups — never raw Playwright locators.
 
 ## Setup
 

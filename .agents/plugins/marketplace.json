@@ -1,0 +1,32 @@
+{
+  "name": "ai-unified-process-marketplace",
+  "interface": {
+    "displayName": "AI Unified Process"
+  },
+  "plugins": [
+    {
+      "name": "aiup-core",
+      "source": {
+        "source": "local",
+        "path": "./aiup-core"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    },
+    {
+      "name": "aiup-vaadin-jooq",
+      "source": {
+        "source": "local",
+        "path": "./aiup-vaadin-jooq"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

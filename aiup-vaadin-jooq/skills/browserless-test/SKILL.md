@@ -14,7 +14,7 @@ description: >
 
 ## Instructions
 
-Create Vaadin Browserless unit tests for Vaadin views based on the use case $ARGUMENTS. Browserless Testing executes the UI directly inside the JVM — no browser, no WebDriver, no servlet container.
+Create Vaadin Browserless unit tests for Vaadin views based on the use case ID supplied by the user. Browserless Testing executes the UI directly inside the JVM — no browser, no WebDriver, no servlet container.
 
 Browserless Testing is the **official, recommended** server-side testing framework for Vaadin. It has been free and open source under Apache 2.0 since **Vaadin 25.1** (previously the commercial UI Unit Testing add-on). It supersedes the community Karibu Testing library — prefer this skill over `/karibu-test` for any new test code.
 
